@@ -1,7 +1,7 @@
 
 from typing import List, Optional, Union
 from abc import abstractmethod
-
+from clients.common import SensorMeasurement
 from pydantic import BaseModel
 
 class Measurement(BaseModel):
@@ -11,6 +11,14 @@ class Measurement(BaseModel):
     timestamp: str
     value: float
     unit: str | None
+
+    @staticmethod
+    def from_obj(sensor_measurement: SensorMeasurement) -> Measurement:
+        return Measurement(
+            timestamp=sensor_measurement.timestamp,
+            value=sensor_measurement.value,
+            unit=sensor_measurement.unit
+        )
 
 class Device:
 

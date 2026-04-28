@@ -138,11 +138,13 @@ def update_sensor_state(uuid: str, target_state: ActuatorStateInfo) -> Response:
 
     actuator = smarthouse.get_device_by_id(uuid)
     if actuator.is_actuator():
-        print(type(target_state))
-        if target_state.state:
-            actuator.turn_on(target_state)
-        else:
+        print(target_state.state)
+        if target_state.state == 'on':
+            actuator.turn_on()
+        elif target_state.state == 'off':
             actuator.turn_off()
+        else:
+            return Response(status_code=404)
         return ActuatorStateInfo.from_obj(actuator)
         
 

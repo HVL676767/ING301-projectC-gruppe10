@@ -45,8 +45,15 @@ class SensorClient:
         logging.info(f"Sensor client {self.did} update starting")
         response = None
 
-        # TODO
-        return response
+        url = common.BASE_URL + f"sensor/{self.did}/current"
+
+        payload = {m.to_json_str()}
+        headers = {}
+
+        response = requests.request("put", url, headers=headers, json=payload)
+        if response.status_code == 200:
+            current = common.ActuatorState.from_json_str(response.text)
+        return current
 
 
     def run(self):
@@ -58,7 +65,7 @@ class SensorClient:
         while True:
 
             m = self.do_measurement()
-
+            print(m)
             r = self.put_measurement(m)
 
             time.sleep(TEMPERATURE_SENSOR_CLIENT_SLEEP_TIME)

@@ -81,14 +81,16 @@ class DeviceInfo(BaseModel):
 
 class ActuatorStateInfo(BaseModel):
 
-    state: bool
-    # state2: str
+    state: str
     
     @staticmethod
     def from_obj(actuator: Actuator) -> ActuatorStateInfo:
+        if actuator.is_active():
+            actuatorState = 'on'
+        else:
+            actuatorState = 'off'
         return ActuatorStateInfo(
-            state = actuator.is_active(),
-            # state2 = actuator.id
+            state = actuatorState
         )
     
 class ReadMeasurement(BaseModel):

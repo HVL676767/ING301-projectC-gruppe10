@@ -27,12 +27,17 @@ class SensorMeasurement:
     def from_json_str(measurement_json_str: str):
 
         measurement_dict = json.loads(measurement_json_str)
-
-        measurement = SensorMeasurement(measurement_dict['timestamp'],
-                                        measurement_dict['value'],
-                                        measurement_dict['unit'])
+        try:
+            measurement = SensorMeasurement(measurement_dict['timestamp'],
+                                            measurement_dict['value'],
+                                            measurement_dict['unit'])
+        except:
+            measurement = None
 
         return measurement
+    
+    def __str__(self):
+        return self.to_json_str()
 
 class ActuatorState:
     """
@@ -58,3 +63,6 @@ class ActuatorState:
         state = ActuatorState(state_dict['state'])
 
         return state
+    
+    def __str__(self):
+        return f"{self.state}"

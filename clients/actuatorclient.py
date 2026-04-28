@@ -1,5 +1,6 @@
 import time
 import requests
+# import datetime
 
 import logging
 log_format = "%(asctime)s: %(message)s"
@@ -29,9 +30,15 @@ class ActuatorClient:
         logging.info(f"Actuator Client {self.did} retrieving state")
         actuator_state = None
 
-        # TODO
+        url = common.BASE_URL + f"actuator/{self.did}/state"
 
-        return None
+        payload = {}
+        headers = {}
+
+        response = requests.request("get", url, headers=headers, data=payload)
+        if response:
+            actuator_state = common.ActuatorState.from_json_str(response.text)
+        return actuator_state
 
 
     def run(self):
@@ -41,7 +48,14 @@ class ActuatorClient:
         in the cloud service
         """
 
-        # TODO
+        while True:
+
+            s = self.get_state()    
+            logging.info(f"Actuator Client {self.did} retrived {s.state}")  
+            self.state = s
+            logging.info(f"Actuator Client {self.did} stat is now {self.state}")
+            time.sleep(LIGHTBULB_CLIENT_SLEEP_TIME)
+
 
 
 if __name__ == '__main__':

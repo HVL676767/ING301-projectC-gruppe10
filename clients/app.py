@@ -1,97 +1,111 @@
-import common
-import requests
+    import common
+    import requests
 
-class SmartHouseApp:
-    """
-    Class representing an end-user client application that can
-    interact with the device clients via the cloud service.
-
-    The application is highly simplistic being only capable of
-    controlling a temperature sensor and a light bulb actuator
-    """
-
-    def __init__(self):
-        self.sensor_did = common.TEMPERATURE_SENSOR_DID
-        self.actuator_did = common.LIGHT_BULB_ACTUATOR_DID
-
-    def get_bulb_state(self) -> str:
+    class SmartHouseApp:
         """
-        This method sends a GET request to the cloud state to obtain
-        the current state of the light bulb actuator
+        Class representing an end-user client application that can
+        interact with the device clients via the cloud service.
+
+        The application is highly simplistic being only capable of
+        controlling a temperature sensor and a light bulb actuator
         """
 
-        url = common.BASE_URL + f"actuator/{self.actuator_did}/state"
+        def __init__(self):
+            self.sensor_did = common.TEMPERATURE_SENSOR_DID
+            self.actuator_did = common.LIGHT_BULB_ACTUATOR_DID
 
-        payload = {}
-        headers = {}
+        def get_bulb_state(self) -> str:
+            """
+            This method sends a GET request to the cloud state to obtain
+            the current state of the light bulb actuator
+            """
 
-        response = requests.request("GET", url, headers=headers, data=payload)
+            url = common.BASE_URL + f"actuator/{self.actuator_did}/state"
 
-        actuator_state = common.ActuatorState.from_json_str(response.text)
+            payload = {}
+            headers = {}
 
-        return actuator_state.state
+            response = requests.request("GET", url, headers=headers, data=payload)
 
-    def update_bulb_state(self,new_state) -> requests.Response:
-        """
-        This method sends a PUT request to the cloud state to obtain
-        the current state of the light bulb actuator
-        """
-
-        # TODO START
-
-        pass
-
-        # TODO END
-
-    def get_temperature(self) -> float:
-        """
-        This method sends a GET request to the cloud state to obtain
-        the current temperature recorded for the temperature sensor
-        """
-
-        # TODO START
-
-        pass
-
-        # TODO END
-
-    def main(self):
-
-        is_active = True
-
-        while is_active:
-
-            print("---- SmartHouse Control App ----\nSelect option:\n1. Toggle Lightbulb \n2. Show Temperature\n3. Quit\n")
-            user_input = input(">>> ")
-
-            if not user_input.isdigit() and int(user_input) in {1, 2, 3}:
-                print(f"Unrecognized input: '{user_input}'")
+            actuator_state = common.ActuatorState.from_json_str(response.text)
+            if actuator_state.state:
+                return 'on'
             else:
-                selected_option = int(user_input)
-                if selected_option == 1:
+                return 'off'
 
-                    current_state = self.get_bulb_state()
-                    print(f'Current state lightbulb: {current_state}')
+        def update_bulb_state(self,new_state) -> requests.Response:
+            """
+            This method sends a PUT request to the cloud state to obtain
+            the current state of the light bulb actuator
+            """
+            actuator_state = None
+            
+            url = common.BASE_URL + f"actuator/{self.actuator_did}/state"
 
-                    if current_state == 'off':
-                        current_state = 'on'
-                    else:
-                        current_state = 'off'
+            payload = {"state": new_state}
+            headers = {}
 
-                    self.update_bulb_state(current_state)
-                    new_state = self.get_bulb_state()
-                    print(f'New state lightbulb: {new_state}')
+            response = requests.request("put", url, headers=headers, json=payload)
 
-                elif selected_option == 2:
+            if response.status_code == 200:
+                actuator_state = common.ActuatorState.from_json_str(response.text)
 
-                    value = self.get_temperature()
-                    print(f'Current temperature: {value}')
+            return actuator_state.state
 
+        def get_temperature(self) -> float:
+            """
+            This method sends a GET request to the cloud state to obtain
+            the current temperature recorded for the temperature sensor
+            """
+            response = None
+
+            url = common.BASE_URL + f"sensor/{self.sensor_did}/current"
+
+            payload = {}
+            headers = {}
+            response = requests.request("get", url, headers=headers, data=payload)
+            if response.status_code == 200:
+                current = common.SensorMeasurement.from_json_str(response.text)
+                if current:
+                    current = current.value
+            return current
+
+        def main(self):
+
+            is_active = True
+
+            while is_active:
+
+                print("---- SmartHouse Control App ----\nSelect option:\n1. Toggle Lightbulb \n2. Show Temperature\n3. Quit\n")
+                user_input = input(">>> ")
+
+                if not user_input.isdigit() and int(user_input) in {1, 2, 3}:
+                    print(f"Unrecognized input: '{user_input}'")
                 else:
-                    is_active = False
+                    selected_option = int(user_input)
+                    if selected_option == 1:
 
-        print("App shutting down")
+                        current_state = self.get_bulb_state()
+                        print(f'Current state lightbulb: {current_state}')
 
-if __name__ == '__main__':
-    app = SmartHouseApp()
-    app.main()
+                        if current_state == 'off':
+                            current_state = 'on'
+                        else:
+                            current_state = 'off'
+                        self.update_bulb_state(current_state)
+                        new_state = self.get_bulb_state()
+                        print(f'New state lightbulb: {new_state}')
+
+                    elif selected_option == 2:
+
+                        value = self.get_temperature()
+                        print(f'Current temperature: {value}')
+
+                    else:
+                        is_active = False
+
+            print("App shutting down")
+
+    if __name__ == '__main__':
+        app = SmartHouseApp()
+        app.main()
