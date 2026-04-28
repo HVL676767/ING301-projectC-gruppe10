@@ -8,7 +8,7 @@ from fastapi.encoders import jsonable_encoder
 from tests.demo_house import DEMO_HOUSE
 
 from smarthouse.domain import Actuator, Measurement
-from smarthouse.dto import SmartHouseInfo, FloorInfo, RoomInfo, DeviceInfo, ActuatorStateInfo
+from smarthouse.dto import SmartHouseInfo, FloorInfo, RoomInfo, DeviceInfo, ActuatorStateInfo, ReadMeasurement
 
 from pathlib import Path
 import os
@@ -58,31 +58,31 @@ def get_floor(fid: int) -> Response:
 
 @app.get("/smarthouse/floor/{fid}/room")
 def get_rooms(fid: int) -> list[RoomInfo]:
-
-    # TODO
-
-    return []
+    for f in smarthouse.get_floors():
+        if f.level == fid:
+            return [RoomInfo.from_obj(r) for r in f.rooms]
+    return Response(content = "Floor not found", status_code=404)
 
 
 @app.get("/smarthouse/floor/{fid}/room/{rid}")
 def get_room(fid: int, rid: int) -> Response:
-
-    # TODO
-
-    return Response(status_code=404)
+    for f in smarthouse.get_floors():
+        if f.level == fid:
+            for r in f.rooms:
+                if r.rid == rid:
+                   return JSONResponse(content=jsonable_encoder(RoomInfo.from_obj(r)))
+            return Response(content = "Room not found", status_code=404)
+    return Response(content = "Floor not found", status_code=404)
 
 @app.get("/smarthouse/device")
 def get_devices() -> list[DeviceInfo]:
-
-    # TODO
-
-    return []
+    return [DeviceInfo.from_obj(d) for d in smarthouse.get_devices()]
 
 @app.get("/smarthouse/device/{uuid}")
 def get_device(uuid: str) -> Response:
 
-    # TODO
-
+    if smarthouse.get_device_by_id(uuid):
+        return(DeviceInfo.from_obj(smarthouse.get_device_by_id(uuid)))
     return Response(status_code=404)
 
 #
@@ -91,22 +91,32 @@ def get_device(uuid: str) -> Response:
 
 @app.get("/smarthouse/sensor/{uuid}/current")
 def read_measurement(uuid: str) -> Response:
-
-    # TODO
+    sensor = smarthouse.get_device_by_id(uuid)
+    if sensor.is_sensor():
+        return(ReadMeasurement.from_obj(sensor))
 
     return Response(status_code=404)
 
 @app.put("/smarthouse/sensor/{uuid}/current")
 def update_sensor_measurement(uuid: str, measurement: Measurement) -> Response:
 
-    # TODO
+    sensor = smarthouse.get_device_by_id(uuid)
+    if sensor.is_sensor():
+        sensor.set_current(measurement)
+        return(ReadMeasurement.from_obj(sensor))
 
     return Response(status_code=404)
 
 @app.delete("/smarthouse/sensor/{uuid}/current")
 def delete_measurement(uuid: str) -> Response:
 
-    # TODO
+    sensor = smarthouse.get_device_by_id(uuid)
+    if sensor.is_sensor():
+        if sensor.get_current():
+            sensor.set_current(None)
+            return("Current deleted")
+        else:
+            return("No current is stored")
 
     return Response(status_code=404)
 
@@ -117,14 +127,24 @@ def delete_measurement(uuid: str) -> Response:
 @app.get("/smarthouse/actuator/{uuid}/state")
 def read_actuator_state(uuid: str) -> Response:
 
-    # TODO
+    actuator = smarthouse.get_device_by_id(uuid)
+    if actuator.is_actuator():
+        return ActuatorStateInfo.from_obj(actuator)
 
     return Response(status_code=404)
 
 @app.put("/smarthouse/actuator/{uuid}/state")
 def update_sensor_state(uuid: str, target_state: ActuatorStateInfo) -> Response:
 
-    # TODO
+    actuator = smarthouse.get_device_by_id(uuid)
+    if actuator.is_actuator():
+        print(type(target_state))
+        if target_state.state:
+            actuator.turn_on(target_state)
+        else:
+            actuator.turn_off()
+        return ActuatorStateInfo.from_obj(actuator)
+        
 
     return Response(status_code=404)
 

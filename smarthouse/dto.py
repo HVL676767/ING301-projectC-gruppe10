@@ -48,22 +48,63 @@ class RoomInfo(BaseModel):
 
     @staticmethod
     def from_obj(room: Room) -> RoomInfo:
-
-        # TODO
-        pass
+        return RoomInfo(
+            rid = room.rid,
+            room_size = room.room_size,
+            room_name = room.room_name,
+            floor = room.floor.level,
+            devices = [d.id for d in room.devices]
+        )
 
 class DeviceInfo(BaseModel):
 
-    # TODO
+    did: str 
+    model_name: str
+    supplier: str
+    device_type: str
+    rooms: list[int] | None
+    
 
     @staticmethod
     def from_obj(device: Device) -> DeviceInfo:
-
-        # TODO
-        pass
+        if isinstance(device.room, list):
+            room_ids = [room.rid for room in device.room]
+        else:
+            room_ids = [device.room.rid] if device.room else []
+        return DeviceInfo(
+            did = device.id,
+            model_name = device.model_name,
+            supplier = device.supplier,
+            device_type = device.device_type,
+            rooms = room_ids    
+        )
 
 class ActuatorStateInfo(BaseModel):
 
-    # TODO
-    pass
+    state: bool
+    # state2: str
+    
+    @staticmethod
+    def from_obj(actuator: Actuator) -> ActuatorStateInfo:
+        return ActuatorStateInfo(
+            state = actuator.is_active(),
+            # state2 = actuator.id
+        )
+    
+class ReadMeasurement(BaseModel):
+
+    timestamp: str
+    value: float
+    unit: str | None
+
+    @staticmethod
+    def from_obj(sensor: Sensor) -> ReadMeasurement:
+        current = sensor.get_current()
+        if current:
+            return ReadMeasurement(
+                timestamp = current.timestamp,
+                value = current.value,
+                unit = current.unit
+            )
+        return "No measurment"
 
