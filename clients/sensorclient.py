@@ -2,7 +2,6 @@ import time
 import math
 import requests
 import datetime
-import logging
 
 log_format = "%(asctime)s: %(message)s"
 logging.basicConfig(format=log_format, level=logging.INFO, datefmt="%H:%M:%S")

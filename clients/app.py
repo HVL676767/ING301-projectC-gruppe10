@@ -28,9 +28,9 @@ class SmartHouseApp:
         response = requests.request("GET", url, headers=headers, data=payload)
 
         actuator_state = common.ActuatorState.from_json_str(response.text)
-        if actuator_state.state:
+        if actuator_state.state == 'on':
             return 'on'
-        else:
+        elif actuator_state.state == 'off':
             return 'off'
 
     def update_bulb_state(self,new_state) -> requests.Response:
