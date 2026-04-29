@@ -41,18 +41,20 @@ class SensorClient:
         This method sends a PUT request to update the current temperature
         recorded in the cloud service
         """
+        current = None
 
         logging.info(f"Sensor client {self.did} update starting")
         response = None
 
         url = common.BASE_URL + f"sensor/{self.did}/current"
 
-        payload = {m.to_json_str()}
+        payload = {"timestamp": m.timestamp, "value": m.value, "unit": m.unit}
         headers = {}
 
         response = requests.request("put", url, headers=headers, json=payload)
         if response.status_code == 200:
-            current = common.ActuatorState.from_json_str(response.text)
+            
+            current = common.SensorMeasurement.from_json_str(response.text)
         return current
 
 

@@ -1,4 +1,5 @@
 import uvicorn
+import json
 
 from fastapi import FastAPI, Response
 from fastapi.staticfiles import StaticFiles
@@ -99,7 +100,9 @@ def read_measurement(uuid: str) -> Response:
 
 @app.put("/smarthouse/sensor/{uuid}/current")
 def update_sensor_measurement(uuid: str, measurement: Measurement) -> Response:
-
+    t = measurement
+    print(t)
+    # print(json.loads(t))
     sensor = smarthouse.get_device_by_id(uuid)
     if sensor.is_sensor():
         sensor.set_current(measurement)

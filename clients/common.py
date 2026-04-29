@@ -1,10 +1,12 @@
 import json
+from pydantic import BaseModel
 
 # base URL for the cloud service - can be used to avoid dependency on deployment
 BASE_URL = "http://localhost:8000/smarthouse/"
 
 TEMPERATURE_SENSOR_DID = "4d8b1d62-7921-4917-9b70-bbd31f6e2e8e"
 LIGHT_BULB_ACTUATOR_DID = '6b1c5f6b-37f6-4e3d-9145-1cfbe2f1fc28'
+
 
 class SensorMeasurement:
     """
@@ -66,3 +68,16 @@ class ActuatorState:
     
     def __str__(self):
         return f"{self.state}"
+    
+class MeasurmentData(BaseModel):
+    timestamp: str
+    value: float
+    unit: str | None
+
+    @staticmethod
+    def from_obj(m : SensorMeasurement) -> MeasurmentData:
+        return MeasurmentData(
+            timestamp = m.timestamp,
+            value = m.value,
+            unit = m.unit
+            )
